@@ -12,15 +12,8 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.v2ray.ang.ui.compose.MatixIntro
-import com.v2ray.ang.ui.compose.MatixIntroState
 import com.v2ray.ang.ui.compose.matixBackdrop
-import com.v2ray.ang.ui.welcome.WelcomeActivity
 import androidx.lifecycle.lifecycleScope
 import com.v2ray.ang.AngApplication
 import com.v2ray.ang.AppConfig
@@ -35,7 +28,6 @@ import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.MatixAppSettings
 import com.v2ray.ang.handler.MatixHomeSettings
-import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SubscriptionInfoParser
@@ -120,15 +112,7 @@ abstract class BaseMainActivity : HelperBaseComponentActivity() {
             finish()
             return
         }
-        // MatixNET: without a subscription or a server the main screen cannot be entered, only the welcome screen.
-        if (!hasAnyServer() &&
-            !intent.getBooleanExtra(AppConfig.EXTRA_REFRESH_AFTER_IMPORT, false)
-        ) {
-            forwardingToTv = true
-            startActivity(Intent(this, WelcomeActivity::class.java))
-            finish()
-            return
-        }
+        // MatixNET: no welcome screen and no intro any more; the app opens straight on the main screen.
         mainViewModel.onAction(MainAction.Initialize)
 
         checkAndRequestPermission(PermissionType.POST_NOTIFICATIONS) {}
@@ -147,24 +131,12 @@ abstract class BaseMainActivity : HelperBaseComponentActivity() {
         }
     }
 
-    // Matix net: whether a subscription or a server already exists, read from storage, never from the screen.
-    private fun hasAnyServer(): Boolean = try {
-        MmkvManager.decodeSubscriptions().isNotEmpty() || MmkvManager.decodeServerList("").isNotEmpty()
-    } catch (e: Exception) {
-        LogUtil.e(AppConfig.TAG, "Could not tell whether a server exists", e)
-        true
-    }
-
     @Composable
     override fun ScreenContent() {
         if (forwardingToTv) return
         BackHandler { moveTaskToBack(false) }
-        var introDone by remember { mutableStateOf(MatixIntroState.shown) }
         Box(Modifier.fillMaxSize().matixBackdrop()) {
             MainContent(mainViewModel, ::handleMainAction, ::navigateTo)
-            if (!introDone) {
-                MatixIntro(onFinished = { MatixIntroState.shown = true; introDone = true })
-            }
         }
     }
 
