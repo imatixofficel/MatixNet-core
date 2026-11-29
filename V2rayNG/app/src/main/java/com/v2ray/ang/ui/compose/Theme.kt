@@ -28,14 +28,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+// MatixNET: the day theme is white and blue.
 private val LightColor = lightColorScheme(
-    primary = Color(0xFF1B6BFF), // Matix blue
+    primary = Color(0xFF1B7FE8), // Matix blue
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD9E6FF),
+    primaryContainer = Color(0xFFDCEBFF),
     onPrimaryContainer = Color(0xFF001A44),
     secondary = Color(0xFF3F6FD8),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFDCE6FF),
+    secondaryContainer = Color(0xFFE3EDFF),
     onSecondaryContainer = Color(0xFF00174A),
     tertiary = Color(0xFF009966),
     onTertiary = Color(0xFFFFFFFF),
@@ -45,28 +46,29 @@ private val LightColor = lightColorScheme(
     errorContainer = Color(0xFFFFDAD6),
     onError = Color(0xFFFFFFFF),
     onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF2F6FF),
+    background = Color(0xFFF8FAFC),
     onBackground = Color(0xFF0B1220),
-    surface = Color(0xFFFAFBFF),
+    surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0B1220),
-    surfaceVariant = Color(0xFFE3E9F7),
-    onSurfaceVariant = Color(0xFF454C5E),
-    outline = Color(0xFF747C92),
-    outlineVariant = Color(0xFFC6CEE0),
+    surfaceVariant = Color(0xFFEAF0F9),
+    onSurfaceVariant = Color(0xFF475066),
+    outline = Color(0xFF7A859C),
+    outlineVariant = Color(0xFFD5DDEA),
     inverseSurface = Color(0xFF1B2132),
     inverseOnSurface = Color(0xFFF1F4FF),
     inversePrimary = Color(0xFF9DBCFF),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF1B6BFF),
+    surfaceTint = Color(0xFF1B7FE8),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF6F8FF),
-    surfaceContainer = Color(0xFFEEF2FC),
-    surfaceContainerHigh = Color(0xFFE8EDF9),
-    surfaceContainerHighest = Color(0xFFE1E7F5),
+    surfaceContainerLow = Color(0xFFFAFBFD),
+    surfaceContainer = Color(0xFFF3F6FB),
+    surfaceContainerHigh = Color(0xFFEDF1F8),
+    surfaceContainerHighest = Color(0xFFE6EBF4),
 )
 
+// MatixNET: the night theme is black and blue.
 private val DarkColor = darkColorScheme(
-    primary = Color(0xFF4C93FF), // Matix blue
+    primary = Color(0xFF4C9BFF), // Matix blue
     onPrimary = Color(0xFF00102B),
     primaryContainer = Color(0xFF0D2A5C),
     onPrimaryContainer = Color(0xFFD6E4FF),
@@ -94,7 +96,7 @@ private val DarkColor = darkColorScheme(
     inverseOnSurface = Color(0xFF05070D),
     inversePrimary = Color(0xFF1B5BD6),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF4C93FF),
+    surfaceTint = Color(0xFF4C9BFF),
     surfaceContainerLowest = Color(0xFF000000),
     surfaceContainerLow = Color(0xFF080B13),
     surfaceContainer = Color(0xFF0C101B),
