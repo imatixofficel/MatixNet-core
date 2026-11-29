@@ -1,17 +1,5 @@
 package com.v2ray.ang.ui.main
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.Stroke
-import com.v2ray.ang.ui.compose.MatixBlueBrush
-import com.v2ray.ang.ui.compose.glassCard
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,31 +8,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -55,19 +33,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
-import com.v2ray.ang.ui.compose.colorFabActive
-import com.v2ray.ang.ui.compose.colorFabInactiveDark
-import com.v2ray.ang.ui.compose.colorFabInactiveLight
-import kotlinx.coroutines.launch
+import com.v2ray.ang.ui.compose.ConnectPillButton
+import com.v2ray.ang.ui.compose.glassCard
 
-private val KNOB_SIZE = 64.dp
+private val PILL_HEIGHT = 52.dp
+private val PILL_RESERVED_WIDTH = 150.dp
 private val BAR_MAX_WIDTH = 480.dp
 private const val TEXT_MAX_SP = 14f
 private const val TEXT_MIN_SP = 10f
 private const val TEXT_LINE_HEIGHT_FACTOR = 1.3f
 
 /**
- * Connection status bar: a rounded track with the status message and the round connect button.
+ * Connection status bar: a rounded track with the status message and the connect button.
  *
  * The button always sits on the physical right edge, in left-to-right and right-to-left languages
  * alike, and never moves, so the bar can be used with one hand. The message is start-aligned (left
@@ -82,23 +59,15 @@ fun MainBottomBar(
     onAction: (MainAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scope = rememberCoroutineScope()
-    val rotationAnim = remember { Animatable(0f) }
     val textLayoutDirection = LocalLayoutDirection.current
-
-    LaunchedEffect(isRunning) {
-        if (!isRunning) {
-            rotationAnim.snapTo(0f)
-        }
-    }
 
     // The track is tall enough for two lines of text at the largest size (at the current font scale), so
     // its height is the same whether the message takes one line or two, in every language.
     val twoLinesHeight = with(LocalDensity.current) {
         (TEXT_MAX_SP * TEXT_LINE_HEIGHT_FACTOR * 2).sp.toDp()
     }
-    val trackHeight = maxOf(KNOB_SIZE + 4.dp, twoLinesHeight + 20.dp)
-    val knobInset = (trackHeight - KNOB_SIZE) / 2
+    val trackHeight = maxOf(PILL_HEIGHT + 8.dp, twoLinesHeight + 20.dp)
+    val knobInset = (trackHeight - PILL_HEIGHT) / 2
 
     Box(
         modifier = modifier
@@ -117,7 +86,6 @@ fun MainBottomBar(
                     .fillMaxWidth()
                     .height(trackHeight)
             ) {
-                // The clipped layer is separate from the button so its shadow is never cut off.
                 Box(
                     modifier = Modifier
                         .matchParentSize()
@@ -130,7 +98,7 @@ fun MainBottomBar(
                             .align(Alignment.CenterStart)
                             .fillMaxWidth()
                             // Room for the button on the right; absolute so it does not flip with the language.
-                            .absolutePadding(left = 20.dp, right = KNOB_SIZE + knobInset + 8.dp),
+                            .absolutePadding(left = 20.dp, right = PILL_RESERVED_WIDTH + knobInset),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         // At most two lines of a fixed line height, shrinking the font if needed, so a longer
@@ -158,75 +126,17 @@ fun MainBottomBar(
                         )
                     }
                 }
-                // Matix net: while connected, a ring spreads from the button and fades, once every ~2 seconds.
-                val pulse = rememberInfiniteTransition(label = "connected-pulse")
-                val ring by pulse.animateFloat(
-                    initialValue = 0f,
-                    targetValue = 1f,
-                    animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing)),
-                    label = "ring"
-                )
-                Box(
+                // MatixNET: the connect button, the Uiverse pill; it shows its filled, "on" look while connected.
+                ConnectPillButton(
+                    text = stringResource(if (isRunning) R.string.matix_btn_disconnect else R.string.matix_btn_connect),
+                    active = isRunning,
+                    onClick = { onAction(MainAction.ToggleService) },
+                    onClickLabel = stringResource(if (isRunning) R.string.acc_stop else R.string.acc_start),
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(end = knobInset)
-                        .size(KNOB_SIZE),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (isRunning) {
-                        Canvas(Modifier.size(KNOB_SIZE * 1.6f)) {
-                            drawCircle(
-                                color = Color(0xFF4C9BFF).copy(alpha = (1f - ring) * 0.5f),
-                                radius = (this.size.minDimension / 2f) * (0.62f + 0.38f * ring),
-                                style = Stroke(width = 3.dp.toPx())
-                            )
-                        }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(KNOB_SIZE)
-                            .shadow(
-                                elevation = if (isRunning) 10.dp else 2.dp,
-                                shape = CircleShape,
-                                ambientColor = Color(0xFF2F7BFF),
-                                spotColor = Color(0xFF2F7BFF)
-                            )
-                            .clip(CircleShape)
-                            .background(
-                                if (isRunning) MatixBlueBrush
-                                else Brush.linearGradient(
-                                    if (isDarkTheme) listOf(Color(0xFF2A3350), Color(0xFF151B2E))
-                                    else listOf(Color(0xFFB9C6E4), Color(0xFF8A9BC4))
-                                )
-                            )
-                            .clickable(
-                                onClickLabel = stringResource(if (isRunning) R.string.acc_stop else R.string.acc_start)
-                            ) {
-                                if (!isRunning) {
-                                    scope.launch {
-                                        rotationAnim.animateTo(
-                                            targetValue = 720f,
-                                            animationSpec = tween(durationMillis = 3000)
-                                        )
-                                    }
-                                }
-                                onAction(MainAction.ToggleService)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = if (isRunning) painterResource(R.drawable.ic_stop_24dp)
-                            else painterResource(R.drawable.ic_play_24dp),
-                            contentDescription = stringResource(
-                                if (isRunning) R.string.acc_stop else R.string.acc_start
-                            ),
-                            tint = Color.White,
-                            modifier = Modifier
-                                .size(28.dp)
-                                .graphicsLayer { rotationZ = rotationAnim.value }
-                        )
-                    }
-                }
+                        .widthIn(min = 124.dp)
+                )
             }
         }
     }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MatixNET: the text of the connect button -->
+    <string name="matix_btn_connect">Connect</string>
+    <string name="matix_btn_disconnect">Disconnect</string>
+</resources>

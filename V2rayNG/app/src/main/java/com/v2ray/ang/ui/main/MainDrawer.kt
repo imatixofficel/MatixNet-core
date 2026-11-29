@@ -54,12 +54,12 @@ internal val primaryDrawerItems = listOf(
     MainDestination.Settings
 )
 
+// MatixNET: the About entry is no longer listed in the drawer.
 internal val drawerItems = primaryDrawerItems + listOf(
     MainDestination.TelegramChannel,
     MainDestination.Logcat,
     MainDestination.CheckUpdate,
-    MainDestination.BackupRestore,
-    MainDestination.About
+    MainDestination.BackupRestore
 )
 
 @Composable
