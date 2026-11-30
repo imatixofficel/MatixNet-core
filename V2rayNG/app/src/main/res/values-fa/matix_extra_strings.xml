@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MatixNET: subscription warnings -->
+    <string name="mx2_warn_expired">اشتراک شما تمام شده است</string>
+    <string name="mx2_warn_days">فقط %1$d روز از اشتراک شما مانده است</string>
+    <string name="mx2_warn_last_day">امروز آخرین روز اشتراک شماست</string>
+    <string name="mx2_warn_traffic">حجم اشتراک رو به اتمام است</string>
+    <string name="mx2_warn_traffic_over">حجم اشتراک تمام شده است</string>
+    <!-- MatixNET: apps usage chart -->
+    <string name="mx2_usage_icon">نمودار مصرف برنامه‌ها</string>
+    <string name="mx2_usage_title">پرمصرف‌ترین برنامه‌ها</string>
+    <string name="mx2_usage_sub">مصرف اینترنت در ۳۰ روز گذشته</string>
+    <string name="mx2_usage_need_permission">برای نمایش نمودار، در صفحهٔ بازشده دسترسی «مصرف برنامه‌ها» را به متیکس‌نت بدهید.</string>
+    <string name="mx2_usage_grant">اجازه دادن</string>
+    <string name="mx2_usage_empty">هنوز داده‌ای نیست</string>
+    <string name="mx2_close">بستن</string>
+    <!-- MatixNET: about -->
+    <string name="mx2_about_version">نسخه %1$s</string>
+    <string name="mx2_about_desc">متیکس‌نت نسخهٔ فورک و ارتقا یافتهٔ v2ray است.</string>
+    <!-- MatixNET: in-app update -->
+    <string name="mx2_update_title">نسخهٔ جدید</string>
+    <string name="mx2_update_body">نسخهٔ %1$s آماده است. بروزرسانی انجام شود؟</string>
+    <string name="mx2_update_now">بروزرسانی</string>
+    <string name="mx2_update_later">بعداً</string>
+</resources>

@@ -29,16 +29,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-// MatixNET: the day theme is white and blue.
+// MatixNET: a simple neutral look, white and near-black, with one accent: sky blue.
 private val LightColor = lightColorScheme(
-    primary = Color(0xFF1B7FE8), // Matix blue
+    primary = Color(0xFF0F8EE0), // Sky blue
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDCEBFF),
-    onPrimaryContainer = Color(0xFF001A44),
-    secondary = Color(0xFF3F6FD8),
+    primaryContainer = Color(0xFFDDF0FC),
+    onPrimaryContainer = Color(0xFF001E31),
+    secondary = Color(0xFF29A8F5), // Light sky blue
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE3EDFF),
-    onSecondaryContainer = Color(0xFF00174A),
+    secondaryContainer = Color(0xFFE1F3FE),
+    onSecondaryContainer = Color(0xFF00243A),
     tertiary = Color(0xFF009966),
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFA0F2D0),
@@ -47,69 +47,68 @@ private val LightColor = lightColorScheme(
     errorContainer = Color(0xFFFFDAD6),
     onError = Color(0xFFFFFFFF),
     onErrorContainer = Color(0xFF410002),
-    background = Color(0xFFF8FAFC),
-    onBackground = Color(0xFF0B1220),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF14181D),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF0B1220),
-    surfaceVariant = Color(0xFFEAF0F9),
-    onSurfaceVariant = Color(0xFF475066),
-    outline = Color(0xFF7A859C),
-    outlineVariant = Color(0xFFD5DDEA),
-    inverseSurface = Color(0xFF1B2132),
-    inverseOnSurface = Color(0xFFF1F4FF),
-    inversePrimary = Color(0xFF9DBCFF),
+    onSurface = Color(0xFF14181D),
+    surfaceVariant = Color(0xFFEEF1F4),
+    onSurfaceVariant = Color(0xFF4A5560),
+    outline = Color(0xFF7B8794),
+    outlineVariant = Color(0xFFDDE2E7),
+    inverseSurface = Color(0xFF2A2F36),
+    inverseOnSurface = Color(0xFFF1F4F7),
+    inversePrimary = Color(0xFF8FD0FA),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF1B7FE8),
+    surfaceTint = Color(0xFF0F8EE0),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFAFBFD),
-    surfaceContainer = Color(0xFFF3F6FB),
-    surfaceContainerHigh = Color(0xFFEDF1F8),
-    surfaceContainerHighest = Color(0xFFE6EBF4),
+    surfaceContainerLow = Color(0xFFF7F8FA),
+    surfaceContainer = Color(0xFFF1F3F5),
+    surfaceContainerHigh = Color(0xFFEBEEF1),
+    surfaceContainerHighest = Color(0xFFE5E8EC),
 )
 
-// MatixNET: the night theme is black and blue; its texts and icons are blue too, so they show on the black.
 private val DarkColor = darkColorScheme(
-    primary = Color(0xFF4C9BFF), // Matix blue
-    onPrimary = Color(0xFF00102B),
-    primaryContainer = Color(0xFF0D2A5C),
-    onPrimaryContainer = Color(0xFFD6E4FF),
-    secondary = Color(0xFF7DB2FF),
-    onSecondary = Color(0xFF00183F),
-    secondaryContainer = Color(0xFF12315F),
-    onSecondaryContainer = Color(0xFFD6E4FF),
-    tertiary = Color(0xFF4FD6A5),
-    onTertiary = Color(0xFF00382A),
-    tertiaryContainer = Color(0xFF005140),
+    primary = Color(0xFF4FB6FF), // Sky blue
+    onPrimary = Color(0xFF00263D),
+    primaryContainer = Color(0xFF0B3A59),
+    onPrimaryContainer = Color(0xFFD3ECFF),
+    secondary = Color(0xFF7CC8FF),
+    onSecondary = Color(0xFF00263D),
+    secondaryContainer = Color(0xFF0F3E5E),
+    onSecondaryContainer = Color(0xFFD3ECFF),
+    tertiary = Color(0xFF83D6B5),
+    onTertiary = Color(0xFF00382E),
+    tertiaryContainer = Color(0xFF005143),
     onTertiaryContainer = Color(0xFFA0F2D0),
     error = Color(0xFFFFB4AB),
     errorContainer = Color(0xFF93000A),
     onError = Color(0xFF690005),
     onErrorContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF000000), // Pure black
-    onBackground = Color(0xFF7DB8FF),
-    surface = Color(0xFF05070D),
-    onSurface = Color(0xFF7DB8FF),
-    surfaceVariant = Color(0xFF141A2A),
-    onSurfaceVariant = Color(0xFF6CA6EE),
-    outline = Color(0xFF6F7A94),
-    outlineVariant = Color(0xFF232B40),
-    inverseSurface = Color(0xFFEAF0FF),
-    inverseOnSurface = Color(0xFF05070D),
-    inversePrimary = Color(0xFF1B5BD6),
+    background = Color(0xFF0E0F12),
+    onBackground = Color(0xFFDCE9F5),
+    surface = Color(0xFF121316),
+    onSurface = Color(0xFFDCE9F5),
+    surfaceVariant = Color(0xFF23272D),
+    onSurfaceVariant = Color(0xFFA9B8C6),
+    outline = Color(0xFF8794A1),
+    outlineVariant = Color(0xFF2E333A),
+    inverseSurface = Color(0xFFDCE9F5),
+    inverseOnSurface = Color(0xFF121316),
+    inversePrimary = Color(0xFF0F8EE0),
     scrim = Color(0xFF000000),
-    surfaceTint = Color(0xFF4C9BFF),
-    surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF080B13),
-    surfaceContainer = Color(0xFF0C101B),
-    surfaceContainerHigh = Color(0xFF121827),
-    surfaceContainerHighest = Color(0xFF192033),
+    surfaceTint = Color(0xFF4FB6FF),
+    surfaceContainerLowest = Color(0xFF0A0B0D),
+    surfaceContainerLow = Color(0xFF141519),
+    surfaceContainer = Color(0xFF181A1E),
+    surfaceContainerHigh = Color(0xFF202328),
+    surfaceContainerHighest = Color(0xFF2A2D33),
 )
 
 // Semantic Colors
 val colorPing = Color(0xFF009966) // Green
 val colorPingRed = Color(0xFFFF0099) // Pink Red
-val colorConfigType = Color(0xFF7DB2FF) // Soft blue
-val colorFabActive = Color(0xFF2F7BFF) // Matix blue
+val colorConfigType = Color(0xFF29A8F5) // Sky blue
+val colorFabActive = Color(0xFF1E9BEA) // Sky blue
 val colorFabInactiveLight = Color(0xFF9C9C9C) // Gray
 val colorFabInactiveDark = Color(0xFF646464) // Dark Gray
 val dividerColorLight = Color(0xFFE0E0E0) // Light Gray
@@ -190,8 +189,8 @@ fun AppTheme(
         MaterialTheme(
             colorScheme = colorScheme
         ) {
-            // MatixNET: icons and texts that name no colour take the theme's, not Compose's default black, which
-            // was invisible on the night theme's black.
+            // Icons and texts that name no colour take the theme's, not Compose's default black, which would be
+            // invisible on the night theme.
             CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     AppNotificationBridge()

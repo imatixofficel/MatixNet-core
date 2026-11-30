@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -34,10 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.compose.ConnectCircleButton
-import com.v2ray.ang.ui.compose.glassCard
 
-private val KNOB_DIAMETER = 68.dp
-private val KNOB_WITH_RING = KNOB_DIAMETER + 14.dp
+private val KNOB_DIAMETER = 64.dp
+private val KNOB_WITH_RING = KNOB_DIAMETER + 12.dp
 private val BAR_MAX_WIDTH = 480.dp
 private const val TEXT_MAX_SP = 14f
 private const val TEXT_MIN_SP = 10f
@@ -66,7 +68,7 @@ fun MainBottomBar(
     val twoLinesHeight = with(LocalDensity.current) {
         (TEXT_MAX_SP * TEXT_LINE_HEIGHT_FACTOR * 2).sp.toDp()
     }
-    val trackHeight = maxOf(KNOB_WITH_RING + 8.dp, twoLinesHeight + 20.dp)
+    val trackHeight = maxOf(KNOB_WITH_RING + 6.dp, twoLinesHeight + 20.dp)
     val knobInset = (trackHeight - KNOB_WITH_RING) / 2
 
     Box(
@@ -86,10 +88,13 @@ fun MainBottomBar(
                     .fillMaxWidth()
                     .height(trackHeight)
             ) {
+                // The clipped layer is separate from the button so its shadow is never cut off.
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .glassCard(shape = CircleShape, accent = isRunning)
+                        .shadow(elevation = 3.dp, shape = CircleShape)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable(onClick = { onAction(MainAction.TestCurrentServer) })
                 )
                 CompositionLocalProvider(LocalLayoutDirection provides textLayoutDirection) {
@@ -98,7 +103,7 @@ fun MainBottomBar(
                             .align(Alignment.CenterStart)
                             .fillMaxWidth()
                             // Room for the button on the right; absolute so it does not flip with the language.
-                            .absolutePadding(left = 24.dp, right = KNOB_WITH_RING + knobInset + 12.dp),
+                            .absolutePadding(left = 24.dp, right = KNOB_WITH_RING + knobInset + 10.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         // At most two lines of a fixed line height, shrinking the font if needed, so a longer
@@ -127,7 +132,7 @@ fun MainBottomBar(
                         )
                     }
                 }
-                // MatixNET: the round Uiverse connect button, grey before and blue after the connection.
+                // MatixNET: the round connect button: grey, then sky blue; its icon spins when a connection starts.
                 ConnectCircleButton(
                     active = isRunning,
                     onClick = { onAction(MainAction.ToggleService) },

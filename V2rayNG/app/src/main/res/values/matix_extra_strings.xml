@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MatixNET: subscription warnings -->
+    <string name="mx2_warn_expired">Your subscription has expired</string>
+    <string name="mx2_warn_days">Only %1$d days left of your subscription</string>
+    <string name="mx2_warn_last_day">Last day of your subscription</string>
+    <string name="mx2_warn_traffic">Your traffic is almost used up</string>
+    <string name="mx2_warn_traffic_over">Your traffic is finished</string>
+    <!-- MatixNET: apps usage chart -->
+    <string name="mx2_usage_icon">Apps usage chart</string>
+    <string name="mx2_usage_title">Most used apps</string>
+    <string name="mx2_usage_sub">Data used in the last 30 days</string>
+    <string name="mx2_usage_need_permission">To show this chart, allow usage access for MatixNET in the settings page that opens.</string>
+    <string name="mx2_usage_grant">Allow</string>
+    <string name="mx2_usage_empty">No data yet</string>
+    <string name="mx2_close">Close</string>
+    <!-- MatixNET: about -->
+    <string name="mx2_about_version">Version %1$s</string>
+    <string name="mx2_about_desc">MatixNET is a forked and upgraded version of v2ray.</string>
+    <!-- MatixNET: in-app update -->
+    <string name="mx2_update_title">New version available</string>
+    <string name="mx2_update_body">Version %1$s is ready. Update now?</string>
+    <string name="mx2_update_now">Update</string>
+    <string name="mx2_update_later">Later</string>
+</resources>
