@@ -33,18 +33,18 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
-import com.v2ray.ang.ui.compose.ConnectPillButton
+import com.v2ray.ang.ui.compose.ConnectCircleButton
 import com.v2ray.ang.ui.compose.glassCard
 
-private val PILL_HEIGHT = 52.dp
-private val PILL_RESERVED_WIDTH = 150.dp
+private val KNOB_DIAMETER = 68.dp
+private val KNOB_WITH_RING = KNOB_DIAMETER + 14.dp
 private val BAR_MAX_WIDTH = 480.dp
 private const val TEXT_MAX_SP = 14f
 private const val TEXT_MIN_SP = 10f
 private const val TEXT_LINE_HEIGHT_FACTOR = 1.3f
 
 /**
- * Connection status bar: a rounded track with the status message and the connect button.
+ * Connection status bar: a rounded track with the status message and the round connect button.
  *
  * The button always sits on the physical right edge, in left-to-right and right-to-left languages
  * alike, and never moves, so the bar can be used with one hand. The message is start-aligned (left
@@ -66,8 +66,8 @@ fun MainBottomBar(
     val twoLinesHeight = with(LocalDensity.current) {
         (TEXT_MAX_SP * TEXT_LINE_HEIGHT_FACTOR * 2).sp.toDp()
     }
-    val trackHeight = maxOf(PILL_HEIGHT + 8.dp, twoLinesHeight + 20.dp)
-    val knobInset = (trackHeight - PILL_HEIGHT) / 2
+    val trackHeight = maxOf(KNOB_WITH_RING + 8.dp, twoLinesHeight + 20.dp)
+    val knobInset = (trackHeight - KNOB_WITH_RING) / 2
 
     Box(
         modifier = modifier
@@ -98,7 +98,7 @@ fun MainBottomBar(
                             .align(Alignment.CenterStart)
                             .fillMaxWidth()
                             // Room for the button on the right; absolute so it does not flip with the language.
-                            .absolutePadding(left = 20.dp, right = PILL_RESERVED_WIDTH + knobInset),
+                            .absolutePadding(left = 24.dp, right = KNOB_WITH_RING + knobInset + 12.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         // At most two lines of a fixed line height, shrinking the font if needed, so a longer
@@ -114,6 +114,7 @@ fun MainBottomBar(
                                     trim = LineHeightStyle.Trim.None
                                 )
                             ),
+                            color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Start,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -126,16 +127,15 @@ fun MainBottomBar(
                         )
                     }
                 }
-                // MatixNET: the connect button, the Uiverse pill; it shows its filled, "on" look while connected.
-                ConnectPillButton(
-                    text = stringResource(if (isRunning) R.string.matix_btn_disconnect else R.string.matix_btn_connect),
+                // MatixNET: the round Uiverse connect button, grey before and blue after the connection.
+                ConnectCircleButton(
                     active = isRunning,
                     onClick = { onAction(MainAction.ToggleService) },
+                    diameter = KNOB_DIAMETER,
                     onClickLabel = stringResource(if (isRunning) R.string.acc_stop else R.string.acc_start),
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(end = knobInset)
-                        .widthIn(min = 124.dp)
                 )
             }
         }
