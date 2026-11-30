@@ -18,7 +18,8 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 761
-        versionName = (project.findProperty("pattngVersion") as? String)?.takeIf { it.isNotBlank() } ?: "2.4.1"
+        // MatixNET: the app's own version; the update check compares it with the tag of the newest GitHub release.
+        versionName = (project.findProperty("pattngVersion") as? String)?.takeIf { it.isNotBlank() } ?: "1.0.0"
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {
