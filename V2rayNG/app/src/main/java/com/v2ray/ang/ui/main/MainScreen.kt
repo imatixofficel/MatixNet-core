@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,10 +40,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.toastError
+import com.v2ray.ang.handler.UpdateCheckerManager
 import com.v2ray.ang.ui.compose.LocalDarkTheme
 import com.v2ray.ang.ui.compose.QRCodeDialog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+
+/** MatixNET: a new version found on GitHub: its number and where to download it. */
+private data class AppUpdate(val version: String, val url: String)
 
 @Composable
 fun MainScreen(
@@ -82,6 +90,24 @@ fun MainScreen(
         mutableStateOf<ServerDeleteTarget?>(null)
     }
     var showDonate by rememberSaveable { mutableStateOf(false) }
+
+    // MatixNET: the About dialog, the chart of the most used apps, and the update a GitHub release offers.
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showUsage by rememberSaveable { mutableStateOf(false) }
+    var appUpdate by remember { mutableStateOf<AppUpdate?>(null) }
+    LaunchedEffect(Unit) {
+        try {
+            val result = UpdateCheckerManager.checkForUpdate()
+            val url: String? = result.downloadUrl
+            if (result.hasUpdate && !url.isNullOrBlank()) {
+                appUpdate = AppUpdate(result.latestVersion.toString(), url)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            // No network, or no release yet: the app just goes on without an update offer.
+        }
+    }
 
     var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
     val removeServer: (String, String) -> Unit = { guid, profileName ->
@@ -154,6 +180,28 @@ fun MainScreen(
     if (shareQRCodeBitmap != null) {
         QRCodeDialog(bitmap = shareQRCodeBitmap, onDismiss = { onAction(MainAction.DismissQRCodeDialog) })
     }
+    if (showAbout) {
+        MatixAboutDialog(onDismiss = { showAbout = false })
+    }
+    if (showUsage) {
+        AppUsageDialog(onDismiss = { showUsage = false })
+    }
+    appUpdate?.let { update ->
+        AlertDialog(
+            onDismissRequest = { appUpdate = null },
+            title = { Text(stringResource(R.string.mx2_update_title)) },
+            text = { Text(stringResource(R.string.mx2_update_body, update.version)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onAction(MainAction.OpenSubscriptionLink(update.url))
+                    appUpdate = null
+                }) { Text(stringResource(R.string.mx2_update_now)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { appUpdate = null }) { Text(stringResource(R.string.mx2_update_later)) }
+            }
+        )
+    }
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -162,7 +210,7 @@ fun MainScreen(
                 drawerState = drawerState,
                 onNavigate = { route ->
                     scope.launch { drawerState.close() }
-                    onNavigate(route)
+                    if (route == MainDestination.About) showAbout = true else onNavigate(route)
                 }
             )
         }
@@ -265,7 +313,8 @@ fun MainScreen(
                                 top = 0.dp,
                                 end = 0.dp,
                                 bottom = bottomBarHeight + 8.dp
-                            )
+                            ),
+                            onShowUsage = { showUsage = true }
                         )
                     }
                 }
