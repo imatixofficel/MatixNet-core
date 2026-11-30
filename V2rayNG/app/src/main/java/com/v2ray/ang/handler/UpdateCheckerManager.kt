@@ -103,7 +103,11 @@ object UpdateCheckerManager {
             assetsByAbi.firstOrNull { !it.name.contains(fDroid) }
         }
 
+        // MatixNET: with no file for this device's ABI, the universal one, or else any APK of the release.
+        val apks = release.assets.filter { it.name.endsWith(".apk", ignoreCase = true) && !it.name.contains(fDroid, true) }
         return asset?.browserDownloadUrl
+            ?: apks.firstOrNull { it.name.contains("universal", ignoreCase = true) }?.browserDownloadUrl
+            ?: apks.firstOrNull()?.browserDownloadUrl
             ?: throw IllegalStateException("No compatible APK found")
     }
 }

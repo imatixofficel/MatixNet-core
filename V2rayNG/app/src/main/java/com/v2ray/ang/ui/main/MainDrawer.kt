@@ -2,7 +2,6 @@ package com.v2ray.ang.ui.main
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import com.v2ray.ang.ui.compose.MatixLogo
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DrawerState
@@ -54,12 +52,13 @@ internal val primaryDrawerItems = listOf(
     MainDestination.Settings
 )
 
-// MatixNET: the About entry is no longer listed in the drawer.
+// MatixNET: About is listed again; the main screen opens the new About dialog for it, not the old About page.
 internal val drawerItems = primaryDrawerItems + listOf(
     MainDestination.TelegramChannel,
     MainDestination.Logcat,
     MainDestination.CheckUpdate,
-    MainDestination.BackupRestore
+    MainDestination.BackupRestore,
+    MainDestination.About
 )
 
 @Composable
