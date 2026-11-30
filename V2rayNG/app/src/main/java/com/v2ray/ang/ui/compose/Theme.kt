@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -66,7 +67,7 @@ private val LightColor = lightColorScheme(
     surfaceContainerHighest = Color(0xFFE6EBF4),
 )
 
-// MatixNET: the night theme is black and blue.
+// MatixNET: the night theme is black and blue; its texts and icons are blue too, so they show on the black.
 private val DarkColor = darkColorScheme(
     primary = Color(0xFF4C9BFF), // Matix blue
     onPrimary = Color(0xFF00102B),
@@ -85,11 +86,11 @@ private val DarkColor = darkColorScheme(
     onError = Color(0xFF690005),
     onErrorContainer = Color(0xFFFFDAD6),
     background = Color(0xFF000000), // Pure black
-    onBackground = Color(0xFFEAF0FF),
+    onBackground = Color(0xFF7DB8FF),
     surface = Color(0xFF05070D),
-    onSurface = Color(0xFFEAF0FF),
+    onSurface = Color(0xFF7DB8FF),
     surfaceVariant = Color(0xFF141A2A),
-    onSurfaceVariant = Color(0xFFB4BDD3),
+    onSurfaceVariant = Color(0xFF6CA6EE),
     outline = Color(0xFF6F7A94),
     outlineVariant = Color(0xFF232B40),
     inverseSurface = Color(0xFFEAF0FF),
@@ -189,9 +190,13 @@ fun AppTheme(
         MaterialTheme(
             colorScheme = colorScheme
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                AppNotificationBridge()
-                content()
+            // MatixNET: icons and texts that name no colour take the theme's, not Compose's default black, which
+            // was invisible on the night theme's black.
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onBackground) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AppNotificationBridge()
+                    content()
+                }
             }
         }
     }

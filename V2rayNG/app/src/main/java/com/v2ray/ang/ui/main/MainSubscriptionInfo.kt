@@ -81,7 +81,8 @@ internal fun buildSubscriptionInfoUiModel(
 
 /**
  * Fixed box on top of a subscription group showing the account information published by the
- * subscription panel: traffic, expiry date and shortcuts (support link, panel page, update).
+ * subscription panel: traffic, expiry date and shortcuts (support link, panel page, test, update).
+ * MatixNET: [onTest], when given, adds a lightning icon that tests the servers of the group.
  */
 @Composable
 internal fun SubscriptionInfoCard(
@@ -90,6 +91,7 @@ internal fun SubscriptionInfoCard(
     onOpenLink: (String) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    onTest: (() -> Unit)? = null,
     actionButton: @Composable (Int, String, Boolean, () -> Unit) -> Unit = { icon, label, _, click ->
         CardIconButton(icon, label, click)
     },
@@ -111,6 +113,7 @@ internal fun SubscriptionInfoCard(
                     text = model.title ?: fallbackTitle,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -128,6 +131,10 @@ internal fun SubscriptionInfoCard(
                 }
                 model.webPageUrl?.let { url ->
                     actionButton(R.drawable.ic_about_24dp, stringResource(R.string.sub_info_open_page), false) { onOpenLink(url) }
+                }
+                // MatixNET: the test icon, beside the update one.
+                if (onTest != null) {
+                    actionButton(R.drawable.ic_flash_on_24dp, stringResource(R.string.title_real_ping_all_server), false, onTest)
                 }
                 actionButton(R.drawable.ic_refresh_24dp, stringResource(R.string.title_sub_update), true, onRefresh)
             }
@@ -161,7 +168,12 @@ internal fun SubscriptionInfoCard(
 @Composable
 private fun CardIconButton(iconRes: Int, contentDescription: String, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
-        Icon(painterResource(iconRes), contentDescription, Modifier.size(20.dp))
+        Icon(
+            painterResource(iconRes),
+            contentDescription,
+            Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
