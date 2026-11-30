@@ -1,6 +1,7 @@
 package com.v2ray.ang.ui.main
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,9 +38,12 @@ import com.v2ray.ang.handler.SubscriptionInfoParser
 import com.v2ray.ang.util.Utils
 
 private const val MILLIS_PER_SECOND = 1000L
+private const val MILLIS_PER_DAY = 86_400_000L
 private const val EXPIRY_DATE_PATTERN = "yyyy-MM-dd"
 private const val NO_EXPIRY_SYMBOL = "\u221E"
 private const val CARD_ALPHA = 0.97f
+private const val WARN_DAYS = 3L
+private val WarnAmber = Color(0xFFE59A00)
 
 /** Locale-neutral values the subscription information box renders. */
 internal data class SubscriptionInfoUiModel(
@@ -79,10 +84,29 @@ internal fun buildSubscriptionInfoUiModel(
     )
 }
 
+/** MatixNET: what the card warns the user about, most urgent first. */
+private enum class SubscriptionWarning { EXPIRED, TRAFFIC_OVER, LAST_DAY, DAYS_LEFT, TRAFFIC_LOW }
+
+/** The warning that fits [model] now, with the whole days left for [SubscriptionWarning.DAYS_LEFT]; null when none. */
+private fun subscriptionWarning(model: SubscriptionInfoUiModel, nowMillis: Long): Pair<SubscriptionWarning, Long>? {
+    // Rounded up: with two and a half days left the user has three days.
+    val daysLeft = model.expireMillis?.let { (it - nowMillis + MILLIS_PER_DAY - 1) / MILLIS_PER_DAY }
+    val fraction = model.trafficFraction
+    return when {
+        model.expired -> SubscriptionWarning.EXPIRED to 0L
+        fraction != null && fraction >= 1f -> SubscriptionWarning.TRAFFIC_OVER to 0L
+        daysLeft != null && daysLeft <= 1L -> SubscriptionWarning.LAST_DAY to daysLeft
+        daysLeft != null && daysLeft <= WARN_DAYS -> SubscriptionWarning.DAYS_LEFT to daysLeft
+        model.trafficLow -> SubscriptionWarning.TRAFFIC_LOW to 0L
+        else -> null
+    }
+}
+
 /**
  * Fixed box on top of a subscription group showing the account information published by the
- * subscription panel: traffic, expiry date and shortcuts (support link, panel page, test, update).
- * MatixNET: [onTest], when given, adds a lightning icon that tests the servers of the group.
+ * subscription panel: traffic, expiry date and shortcuts (support link, panel page, test, apps chart, update).
+ * MatixNET: it warns when the traffic or the days are running out; [onTest], when given, adds a lightning icon that
+ * tests the servers of the group, and [onUsage] an icon that opens the chart of the most used apps.
  */
 @Composable
 internal fun SubscriptionInfoCard(
@@ -92,11 +116,19 @@ internal fun SubscriptionInfoCard(
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
     onTest: (() -> Unit)? = null,
+    onUsage: (() -> Unit)? = null,
     actionButton: @Composable (Int, String, Boolean, () -> Unit) -> Unit = { icon, label, _, click ->
         CardIconButton(icon, label, click)
     },
 ) {
-    val model = remember(info) { buildSubscriptionInfoUiModel(info, System.currentTimeMillis()) }
+    val now = remember(info) { System.currentTimeMillis() }
+    val model = remember(info) { buildSubscriptionInfoUiModel(info, now) }
+    val warning = remember(model) { subscriptionWarning(model, now) }
+    val warningColor = when (warning?.first) {
+        null -> null
+        SubscriptionWarning.EXPIRED, SubscriptionWarning.TRAFFIC_OVER -> MaterialTheme.colorScheme.error
+        else -> WarnAmber
+    }
 
     Surface(
         modifier = modifier
@@ -105,7 +137,10 @@ internal fun SubscriptionInfoCard(
         shape = MaterialTheme.shapes.medium,
         // Almost opaque: the list scrolls underneath without showing through readably.
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = CARD_ALPHA),
-        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        border = BorderStroke(
+            if (warningColor != null) 1.dp else 0.5.dp,
+            warningColor ?: MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+        ),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -132,11 +167,36 @@ internal fun SubscriptionInfoCard(
                 model.webPageUrl?.let { url ->
                     actionButton(R.drawable.ic_about_24dp, stringResource(R.string.sub_info_open_page), false) { onOpenLink(url) }
                 }
-                // MatixNET: the test icon, beside the update one.
+                // MatixNET: the apps chart icon and the test icon, beside the update one.
+                if (onUsage != null) {
+                    actionButton(R.drawable.ic_per_apps_24dp, stringResource(R.string.mx2_usage_icon), false, onUsage)
+                }
                 if (onTest != null) {
                     actionButton(R.drawable.ic_flash_on_24dp, stringResource(R.string.title_real_ping_all_server), false, onTest)
                 }
                 actionButton(R.drawable.ic_refresh_24dp, stringResource(R.string.title_sub_update), true, onRefresh)
+            }
+
+            // MatixNET: the warning, when the traffic or the days are running out.
+            if (warning != null && warningColor != null) {
+                val message = when (warning.first) {
+                    SubscriptionWarning.EXPIRED -> stringResource(R.string.mx2_warn_expired)
+                    SubscriptionWarning.TRAFFIC_OVER -> stringResource(R.string.mx2_warn_traffic_over)
+                    SubscriptionWarning.LAST_DAY -> stringResource(R.string.mx2_warn_last_day)
+                    SubscriptionWarning.DAYS_LEFT -> stringResource(R.string.mx2_warn_days, warning.second.toInt())
+                    SubscriptionWarning.TRAFFIC_LOW -> stringResource(R.string.mx2_warn_traffic)
+                }
+                Text(
+                    text = message,
+                    color = warningColor,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(end = 8.dp, bottom = 6.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(warningColor.copy(alpha = 0.14f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                )
             }
 
             // One semantics node for the read-only figures so TalkBack reads them in one go.
